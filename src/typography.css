@@ -1,0 +1,42 @@
+/* Readable type sizes throughout the app. */
+body { font-size: 16px; }
+.brand, .account-brand { font-size: 26px; }
+.brand-mark { font-size: 24px; }
+.workspace-label, .eyebrow, .editor-top { font-size: 13px; letter-spacing: 1px; }
+.nav-item { font-size: 16px; }
+.nav-icon { font-size: 21px; }
+.nav-count, .sidebar-bottom small, .today, .note-count, .note-card footer,
+.bottom-note, .editor-footer, .local-caption, .search-box kbd { font-size: 14px; }
+.sidebar-bottom strong, .breadcrumb, .primary-button, .search-box input,
+.cancel-button, .text-button, .account-switch button, .back-link,
+.account-form label:not(.photo-upload), .account-switch, .form-error,
+.save-message, .photo-upload, .theme-option { font-size: 16px; }
+.small-avatar, .avatar { font-size: 16px; }
+.profile-avatar { font-size: 26px; }
+.welcome-row h1 { font-size: clamp(40px, 4vw, 54px); }
+.intro, .note-body, .editor textarea, .account-card > p,
+.account-form input:not([type='file']), .account-form textarea { font-size: 18px; }
+.note-card h2 { font-size: 23px; }
+.note-dot, .card-actions button { font-size: 20px; }
+.note-card { min-height: 260px; }
+.note-body { line-height: 1.55; }
+.note-card footer { padding-top: 18px; }
+.title-input { font-size: 30px; }
+.account-card h1 { font-size: 42px; }
+.theme-section h2 { font-size: 21px; }
+.search-box { width: 290px; height: 44px; }
+.primary-button { padding: 13px 18px; }
+.account-form .primary-button { font-size: 18px; }
+.topbar { min-height: 74px; height: auto; }
+.nav-item { min-height: 46px; height: auto; }
+.account-card { max-width: 500px; }
+@media (max-width: 640px) {
+  .welcome-row h1 { font-size: 39px; }
+  .nav-item, .nav-item.selected { font-size: 0; }
+  .nav-icon { font-size: 21px; }
+  .search-box { width: 100%; }
+  .topbar { padding: 10px 14px; flex-wrap: wrap; gap: 6px; }
+  .topbar-right { flex-wrap: wrap; }
+  .note-card { min-height: 220px; }
+  .account-card h1 { font-size: 34px; }
+}

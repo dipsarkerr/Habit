@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AuthPage, Avatar, ProfilePage } from './AccountPages'
+import { readAccounts, readSession, writeAccounts, writeSession } from './accounts'
 import './App.css'
 
 const starterNotes = [
@@ -10,12 +12,12 @@ const starterNotes = [
 const colors = ['lavender', 'peach', 'mint', 'butter']
 const storageKey = 'quick-notes-v1'
 
-function readNotes() {
+function readNotes(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey))
-    return Array.isArray(saved) ? saved : starterNotes
+    const saved = JSON.parse(localStorage.getItem(key))
+    return Array.isArray(saved) ? saved : key === storageKey ? starterNotes : []
   } catch {
-    return starterNotes
+    return key === storageKey ? starterNotes : []
   }
 }
 
@@ -23,15 +25,63 @@ function formatDate(timestamp) {
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(timestamp))
 }
 
+function readGuest() {
+  try { return JSON.parse(localStorage.getItem('daynote-guest-profile')) ?? { name: 'Guest', bio: '', photo: '', theme: 'sage' } }
+  catch { return { name: 'Guest', bio: '', photo: '', theme: 'sage' } }
+}
+
 function App() {
-  const [notes, setNotes] = useState(readNotes)
+  const [account, setAccount] = useState(readSession)
+  const [guest, setGuest] = useState(readGuest)
+  const [page, setPage] = useState('notes')
+  const profile = account ?? guest
+  const theme = profile.theme || 'sage'
+
+  function updateProfile(changes) {
+    const updated = { ...profile, ...changes }
+    if (account) {
+      writeAccounts(readAccounts().map((item) => item.id === account.id ? updated : item))
+      setAccount(updated)
+    } else {
+      localStorage.setItem('daynote-guest-profile', JSON.stringify(updated))
+      setGuest(updated)
+    }
+  }
+
+  function logout() {
+    writeSession(null)
+    setAccount(null)
+    setPage('notes')
+  }
+
+  return <div className="theme-root" data-theme={theme}>
+    {page === 'login' || page === 'signup' ? <AuthPage key={page} initialMode={page} onBack={() => setPage('notes')} onLogin={(next) => { setAccount(next); setPage('notes') }} />
+      : page === 'profile' ? <ProfilePage account={profile} signedIn={!!account} theme={theme} onTheme={(value) => updateProfile({ theme: value })} onSave={updateProfile} onBack={() => setPage('notes')} onLogout={logout} onAuth={setPage} />
+      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} onProfile={() => setPage('profile')} onAuth={setPage} />}
+  </div>
+}
+
+function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
+  const noteKey = signedIn ? `${storageKey}-${profile.id}` : storageKey
+  const [notes, setNotes] = useState(() => readNotes(noteKey))
+  const searchRef = useRef(null)
   const [query, setQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState('All notes')
   const [editing, setEditing] = useState(null)
   const [draft, setDraft] = useState({ title: '', body: '' })
   const [todayLabel] = useState(() => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase())
 
-  useEffect(() => localStorage.setItem(storageKey, JSON.stringify(notes)), [notes])
+  useEffect(() => localStorage.setItem(noteKey, JSON.stringify(notes)), [notes, noteKey])
+  useEffect(() => {
+    function focusSearch(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', focusSearch)
+    return () => window.removeEventListener('keydown', focusSearch)
+  }, [])
 
   const visibleNotes = useMemo(() => notes
     .filter((note) => activeFilter !== 'Favorites' || note.favorite)
@@ -67,15 +117,15 @@ function App() {
         <nav className="nav-list" aria-label="Note filters">
           {['All notes', 'Favorites'].map((item) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} onClick={() => setActiveFilter(item)}><span className="nav-icon">{item === 'All notes' ? '▤' : '♡'}</span>{item}<span className="nav-count">{item === 'All notes' ? notes.length : notes.filter((note) => note.favorite).length}</span></button>)}
         </nav>
-        <div className="sidebar-bottom"><div className="avatar">D</div><div><strong>Your space</strong><small>Just for your thoughts</small></div><span className="more">···</span></div>
+        <button className="sidebar-bottom profile-trigger" onClick={onProfile}><Avatar account={profile} /><span className="profile-label"><strong>{profile.name}</strong><small>Profile &amp; settings</small></span><span className="more">···</span></button>
       </aside>
 
       <section className="main-panel" id="home">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right"><span className="today">✦ &nbsp;A fresh page, whenever you need one.</span><button className="avatar small-avatar" aria-label="Your profile">D</button></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right">{!signedIn && <><button className="text-button" onClick={() => onAuth('login')}>Log in</button><button className="text-button" onClick={() => onAuth('signup')}>Sign up</button></>}<button className="avatar-button" onClick={onProfile} aria-label="Your profile"><Avatar account={profile} className="small-avatar" /></button></div></header>
         <div className="content-wrap">
           <section className="welcome-row"><div><div className="eyebrow">{todayLabel}</div><h1>Your thoughts, <em>in one place.</em></h1><p className="intro">A quiet corner for all the things you want to remember.</p></div><button className="primary-button" onClick={() => openEditor()}><span>＋</span> New note</button></section>
 
-          <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>⌘ K</kbd></label></section>
+          <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>
 
           {visibleNotes.length ? <div className="notes-grid">{visibleNotes.map((note) => <article className={`note-card ${note.color}`} key={note.id} onClick={() => openEditor(note)}><div className="note-card-top"><span className="note-dot">✳</span><div className="card-actions"><button aria-label={note.favorite ? 'Remove favorite' : 'Add favorite'} title={note.favorite ? 'Remove favorite' : 'Add favorite'} onClick={(event) => { event.stopPropagation(); setNotes((current) => current.map((n) => n.id === note.id ? { ...n, favorite: !n.favorite } : n)) }}>{note.favorite ? '♥' : '♡'}</button><button aria-label="Delete note" title="Delete note" onClick={(event) => { event.stopPropagation(); deleteNote(note.id) }}>···</button></div></div><h2>{note.title}</h2><p className="note-body">{note.body || 'No additional details.'}</p><footer><span>{formatDate(note.updatedAt)}</span><span className="edit-hint">Open note ↗</span></footer></article>)}</div> : <div className="empty-state"><span>✳</span><h2>{query ? 'No notes found' : 'Nothing here just yet'}</h2><p>{query ? 'Try another search term.' : 'Start with a thought, a reminder, or anything on your mind.'}</p>{!query && <button className="primary-button" onClick={() => openEditor()}>＋ New note</button>}</div>}
           <div className="bottom-note"><span>✦</span> Your notes stay on this device. Take a breath, you have got this.</div>
