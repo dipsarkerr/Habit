@@ -25,6 +25,22 @@ function formatDate(timestamp) {
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(timestamp))
 }
 
+function PinIcon({ filled }) {
+  return <svg width="19" height="19" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5-3 1-4 5 1 3-2 2-8-8 2-2 3 1 5-4z" /><path d="M9 15l-6 6" /></svg>
+}
+
+function NoteCard({ note, onOpen, onFavorite, onPin, onDelete }) {
+  return <article className={`note-card ${note.color}`} onClick={() => onOpen(note)}>
+    <div className="note-card-top"><span className="note-dot">✳</span><div className="card-actions">
+      <button className={note.pinned ? 'pinned-action' : ''} aria-label={note.pinned ? 'Unpin note' : 'Pin note'} aria-pressed={!!note.pinned} title={note.pinned ? 'Unpin note' : 'Pin note'} onClick={(event) => { event.stopPropagation(); onPin(note.id) }}><PinIcon filled={note.pinned} /></button>
+      <button aria-label={note.favorite ? 'Remove favorite' : 'Add favorite'} title={note.favorite ? 'Remove favorite' : 'Add favorite'} onClick={(event) => { event.stopPropagation(); onFavorite(note.id) }}>{note.favorite ? '♥' : '♡'}</button>
+      <button aria-label="Delete note" title="Delete note" onClick={(event) => { event.stopPropagation(); onDelete(note.id) }}>···</button>
+    </div></div>
+    <h2><button className="note-title-button" onClick={(event) => { event.stopPropagation(); onOpen(note) }}>{note.title}</button></h2>
+    <p className="note-body">{note.body || 'No additional details.'}</p><footer><span>{formatDate(note.updatedAt)}</span><span className="edit-hint">Open note ↗</span></footer>
+  </article>
+}
+
 function readGuest() {
   try { return JSON.parse(localStorage.getItem('daynote-guest-profile')) ?? { name: 'Guest', bio: '', photo: '', theme: 'sage' } }
   catch { return { name: 'Guest', bio: '', photo: '', theme: 'sage' } }
@@ -68,6 +84,7 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
   const [query, setQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState('All notes')
   const [editing, setEditing] = useState(null)
+  const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState({ title: '', body: '' })
   const [todayLabel] = useState(() => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase())
 
@@ -87,6 +104,13 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
     .filter((note) => activeFilter !== 'Favorites' || note.favorite)
     .filter((note) => `${note.title} ${note.body}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => b.updatedAt - a.updatedAt), [notes, query, activeFilter])
+  const pinnedNotes = visibleNotes.filter((note) => note.pinned)
+
+  useEffect(() => {
+    if (!notice) return undefined
+    const timeout = window.setTimeout(() => setNotice(''), 4000)
+    return () => window.clearTimeout(timeout)
+  }, [notice])
 
   function openEditor(note = null) {
     setEditing(note?.id ?? 'new')
@@ -109,6 +133,25 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
     if (window.confirm('Delete this note?')) setNotes((current) => current.filter((note) => note.id !== id))
   }
 
+  function togglePin(id) {
+    const note = notes.find((item) => item.id === id)
+    if (!note) return
+    if (!note.pinned && notes.filter((item) => item.pinned).length >= 3) {
+      setNotice('You can pin up to 3 notes. Unpin one to pin another.')
+      return
+    }
+    setNotes((current) => current.map((item) => item.id === id ? { ...item, pinned: !item.pinned } : item))
+    setNotice(note.pinned ? 'Note unpinned.' : 'Note pinned.')
+  }
+
+  function toggleFavorite(id) {
+    setNotes((current) => current.map((note) => note.id === id ? { ...note, favorite: !note.favorite } : note))
+  }
+
+  function renderCard(note) {
+    return <NoteCard key={note.id} note={note} onOpen={openEditor} onFavorite={toggleFavorite} onPin={togglePin} onDelete={deleteNote} />
+  }
+
   return (
     <main className="app-shell">
       <aside className="sidebar">
@@ -127,7 +170,10 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
 
           <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>
 
-          {visibleNotes.length ? <div className="notes-grid">{visibleNotes.map((note) => <article className={`note-card ${note.color}`} key={note.id} onClick={() => openEditor(note)}><div className="note-card-top"><span className="note-dot">✳</span><div className="card-actions"><button aria-label={note.favorite ? 'Remove favorite' : 'Add favorite'} title={note.favorite ? 'Remove favorite' : 'Add favorite'} onClick={(event) => { event.stopPropagation(); setNotes((current) => current.map((n) => n.id === note.id ? { ...n, favorite: !n.favorite } : n)) }}>{note.favorite ? '♥' : '♡'}</button><button aria-label="Delete note" title="Delete note" onClick={(event) => { event.stopPropagation(); deleteNote(note.id) }}>···</button></div></div><h2>{note.title}</h2><p className="note-body">{note.body || 'No additional details.'}</p><footer><span>{formatDate(note.updatedAt)}</span><span className="edit-hint">Open note ↗</span></footer></article>)}</div> : <div className="empty-state"><span>✳</span><h2>{query ? 'No notes found' : 'Nothing here just yet'}</h2><p>{query ? 'Try another search term.' : 'Start with a thought, a reminder, or anything on your mind.'}</p>{!query && <button className="primary-button" onClick={() => openEditor()}>＋ New note</button>}</div>}
+          {notice && <div className="pin-notice" role="status">{notice}</div>}
+          {pinnedNotes.length > 0 && <section className="pinned-section" aria-label="Pinned notes"><div className="section-heading"><h2><PinIcon /> Pinned notes</h2><span>{pinnedNotes.length} of 3 pinned</span></div><div className="notes-grid">{pinnedNotes.map(renderCard)}</div></section>}
+          {pinnedNotes.length > 0 && <div className="section-heading general-heading"><h2>{activeFilter === 'Favorites' ? 'Favorite notes' : 'All notes'}</h2></div>}
+          {visibleNotes.length ? <div className="notes-grid">{visibleNotes.map(renderCard)}</div> : <div className="empty-state"><span>✳</span><h2>{query ? 'No notes found' : 'Nothing here just yet'}</h2><p>{query ? 'Try another search term.' : 'Start with a thought, a reminder, or anything on your mind.'}</p>{!query && <button className="primary-button" onClick={() => openEditor()}>＋ New note</button>}</div>}
           <div className="bottom-note"><span>✦</span> Your notes stay on this device. Take a breath, you have got this.</div>
         </div>
       </section>
