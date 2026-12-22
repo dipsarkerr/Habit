@@ -1,4 +1,24 @@
 /* Readable type sizes throughout the app. */
+.app-shell { --sidebar-width: 248px; padding-left: var(--sidebar-width); }
+.sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: var(--sidebar-width); min-height: 0; overflow-y: auto; z-index: 2; }
+.main-panel .topbar { position: sticky; top: 0; z-index: 3; background: var(--surface, #fff); }
+.main-panel {
+  background-image: linear-gradient(#fffaf02b, #fffaf02b), url('/floral-tile.png');
+  background-position: center top;
+  background-size: auto, 1374px auto;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed;
+}
+.theme-root .main-panel .welcome-row h1,
+.theme-root .main-panel .welcome-row h1 em,
+.main-panel .intro, .main-panel .eyebrow, .main-panel .bottom-note,
+.main-panel .bottom-note span, .main-panel .toolbar .note-count,
+.main-panel .toolbar .note-count strong, .main-panel .toolbar .note-count span,
+.main-panel .general-heading h2 { color: #514637; text-shadow: 0 1px 3px #fff9; }
+.theme-root .main-panel .welcome-row h1 em { color: #766645; }
+.main-panel .empty-state, .main-panel .empty-state h2 { color: #514637; }
+@media (max-width: 900px) { .app-shell { --sidebar-width: 205px; } }
+@media (max-width: 640px) { .app-shell { --sidebar-width: 60px; } }
 body { font-size: 16px; }
 .brand, .account-brand { font-size: 26px; }
 .brand-mark { font-size: 24px; }

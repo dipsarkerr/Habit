@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage, Avatar, ProfilePage } from './AccountPages'
 import { readAccounts, readSession, writeAccounts, writeSession } from './accounts'
+import { createDemoNotes } from './demoNotes'
 import './App.css'
 
 const starterNotes = [
@@ -15,7 +16,10 @@ const storageKey = 'quick-notes-v1'
 function readNotes(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(key))
-    return Array.isArray(saved) ? saved : key === storageKey ? starterNotes : []
+    const existing = Array.isArray(saved) ? saved : key === storageKey ? starterNotes : []
+    if (localStorage.getItem(`${key}-demo-added-v1`)) return existing
+    const existingIds = new Set(existing.map((note) => note.id))
+    return [...existing, ...createDemoNotes().filter((note) => !existingIds.has(note.id))]
   } catch {
     return key === storageKey ? starterNotes : []
   }
@@ -88,7 +92,10 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
   const [draft, setDraft] = useState({ title: '', body: '' })
   const [todayLabel] = useState(() => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase())
 
-  useEffect(() => localStorage.setItem(noteKey, JSON.stringify(notes)), [notes, noteKey])
+  useEffect(() => {
+    localStorage.setItem(noteKey, JSON.stringify(notes))
+    localStorage.setItem(`${noteKey}-demo-added-v1`, 'true')
+  }, [notes, noteKey])
   useEffect(() => {
     function focusSearch(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
