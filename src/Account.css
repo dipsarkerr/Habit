@@ -46,3 +46,78 @@
 .theme-root[data-theme='dark'] .search-box { background: var(--card); border-color: var(--line); }.theme-root[data-theme='dark'] .search-box input { color: var(--text); }
 .theme-root[data-theme='dark'] .editor-footer { border-color: var(--line); }
 @media (max-width: 640px) { .profile-trigger .profile-label { display: none; }.account-card { padding: 22px; }.topbar-right { gap: 10px; } }
+
+.theme-root .account-page .account-card:has(.account-brand) {
+  background-color: var(--card);
+  background-image: linear-gradient(#fffaf0ce, #fffaf0ce), url('/floral-tile.png');
+  background-size: auto, 900px auto;
+  background-position: center;
+  border-color: #d5c8b5;
+  color: #493e30;
+}
+.theme-root[data-theme='dark'] .account-page .account-card:has(.account-brand) {
+  background-image: linear-gradient(#20252bf0, #20252bf0), url('/floral-tile.png');
+  color: var(--text);
+}
+
+.theme-root .account-page:has(.account-brand) {
+  background-image: linear-gradient(#fffaf02b, #fffaf02b), url('/floral-tile.png');
+  background-position: center top;
+  background-size: auto, 1374px auto;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed;
+}
+.theme-root .account-page:has(.account-brand) .back-link {
+  color: #493e30;
+  background: #fff8ebed;
+  border: 1px solid #d5c8b5;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.theme-root[data-theme='dark'] .account-page:has(.account-brand) {
+  background-image: linear-gradient(#20252bdd, #20252bdd), url('/floral-tile.png');
+}
+
+.theme-root .account-page:has(.profile-card) {
+  background-image: linear-gradient(#fffaf02b, #fffaf02b), url('/floral-tile.png');
+  background-position: center top;
+  background-size: auto, 1374px auto;
+  background-repeat: no-repeat, repeat;
+  background-attachment: fixed;
+}
+.theme-root .account-page .profile-card {
+  background-color: var(--card);
+  background-image: linear-gradient(#fffaf0ce, #fffaf0ce), url('/floral-tile.png');
+  background-size: auto, 900px auto;
+  background-position: center;
+  border-color: #d5c8b5;
+  color: #493e30;
+}
+.theme-root .account-page:has(.profile-card) .back-link {
+  color: #493e30;
+  background: #fff8ebed;
+  border: 1px solid #d5c8b5;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.theme-root[data-theme='dark'] .account-page:has(.profile-card) {
+  background-image: linear-gradient(#20252bdd, #20252bdd), url('/floral-tile.png');
+}
+.theme-root[data-theme='dark'] .account-page .profile-card {
+  background-image: linear-gradient(#20252bf0, #20252bf0), url('/floral-tile.png');
+  color: var(--text);
+}
+
+/* Match the home navigation to the subtle floral account cards. */
+.theme-root .app-shell .sidebar,
+.theme-root .app-shell .main-panel .topbar {
+  background-color: var(--card);
+  background-image: linear-gradient(#fffaf0ce, #fffaf0ce), url('/floral-tile.png');
+  background-size: auto, 900px auto;
+  background-position: center;
+  background-repeat: no-repeat, repeat;
+}
+.theme-root[data-theme='dark'] .app-shell .sidebar,
+.theme-root[data-theme='dark'] .app-shell .main-panel .topbar {
+  background-image: linear-gradient(#20252bf0, #20252bf0), url('/floral-tile.png');
+}

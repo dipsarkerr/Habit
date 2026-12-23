@@ -143,8 +143,8 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
   function togglePin(id) {
     const note = notes.find((item) => item.id === id)
     if (!note) return
-    if (!note.pinned && notes.filter((item) => item.pinned).length >= 3) {
-      setNotice('You can pin up to 3 notes. Unpin one to pin another.')
+    if (!note.pinned && notes.filter((item) => item.pinned).length >= 4) {
+      setNotice('You can pin up to 4 notes. Unpin one to pin another.')
       return
     }
     setNotes((current) => current.map((item) => item.id === id ? { ...item, pinned: !item.pinned } : item))
@@ -178,7 +178,7 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
           <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>
 
           {notice && <div className="pin-notice" role="status">{notice}</div>}
-          {pinnedNotes.length > 0 && <section className="pinned-section" aria-label="Pinned notes"><div className="section-heading"><h2><PinIcon /> Pinned notes</h2><span>{pinnedNotes.length} of 3 pinned</span></div><div className="notes-grid">{pinnedNotes.map(renderCard)}</div></section>}
+          {pinnedNotes.length > 0 && <section className="pinned-section" aria-label="Pinned notes"><div className="section-heading"><h2><PinIcon /> Pinned notes</h2><span>{pinnedNotes.length} of 4 pinned</span></div><div className="notes-grid">{pinnedNotes.map(renderCard)}</div></section>}
           {pinnedNotes.length > 0 && <div className="section-heading general-heading"><h2>{activeFilter === 'Favorites' ? 'Favorite notes' : 'All notes'}</h2></div>}
           {visibleNotes.length ? <div className="notes-grid">{visibleNotes.map(renderCard)}</div> : <div className="empty-state"><span>✳</span><h2>{query ? 'No notes found' : 'Nothing here just yet'}</h2><p>{query ? 'Try another search term.' : 'Start with a thought, a reminder, or anything on your mind.'}</p>{!query && <button className="primary-button" onClick={() => openEditor()}>＋ New note</button>}</div>}
           <div className="bottom-note"><span>✦</span> Your notes stay on this device. Take a breath, you have got this.</div>

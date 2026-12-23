@@ -72,3 +72,54 @@ body { font-size: 16px; }
   .pinned-section { padding: 12px; }
   .section-heading { flex-wrap: wrap; }
 }
+
+/* Warm paper tones for the navigation. */
+.theme-root .app-shell {
+  --chrome-base: #f2ebdf;
+  --chrome-light: #faf5eb;
+  --chrome-line: #d5c8b5;
+  --chrome-ink: #493e30;
+  --chrome-muted: #695d4d;
+  --chrome-selected: #e0e5d5;
+}
+.theme-root .sidebar, .theme-root .main-panel .topbar {
+  background-color: var(--chrome-base);
+  background-image: repeating-linear-gradient(125deg, #ffffff12 0 1px, transparent 1px 6px), linear-gradient(135deg, var(--chrome-light), var(--chrome-base));
+  border-color: var(--chrome-line);
+  color: var(--chrome-ink);
+}
+.theme-root .sidebar { box-shadow: inset -1px 0 0 #b5a38a30; }
+.theme-root .main-panel .topbar { border-bottom: 1px solid var(--chrome-line); box-shadow: 0 2px 8px #51433118; }
+.theme-root .sidebar .brand, .theme-root .sidebar .nav-item,
+.theme-root .sidebar .sidebar-bottom, .theme-root .topbar .breadcrumb,
+.theme-root .topbar .breadcrumb strong, .theme-root .topbar .text-button { color: var(--chrome-ink); }
+.theme-root .sidebar .workspace-label, .theme-root .sidebar .nav-count,
+.theme-root .sidebar .sidebar-bottom small, .theme-root .sidebar .nav-icon { color: var(--chrome-muted); }
+.theme-root .sidebar .nav-item.selected, .theme-root .sidebar .nav-item:hover { background: var(--chrome-selected); color: var(--chrome-ink); }
+.theme-root .sidebar .sidebar-bottom { border-color: var(--chrome-line); }
+.main-panel .toolbar .note-count {
+  padding: 8px 12px;
+  border: 1px solid #c9b99f;
+  border-radius: 8px;
+  background: #fff8eb;
+  color: #514331;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: 0 2px 5px #51433119;
+}
+.main-panel .toolbar .note-count strong, .main-panel .toolbar .note-count span { color: #514331; text-shadow: none; }
+.theme-root[data-theme='dark'] .app-shell {
+  --chrome-base: #292d2c;
+  --chrome-light: #343936;
+  --chrome-line: #51564d;
+  --chrome-ink: #f2ece0;
+  --chrome-muted: #c5c5b8;
+  --chrome-selected: #424b40;
+}
+
+.app-shell .main-panel .content-wrap { max-width: 1560px; padding-inline: clamp(24px, 4vw, 72px); }
+.app-shell .notes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1250px) { .app-shell .notes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .app-shell .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .app-shell .main-panel .content-wrap { padding-inline: 20px; } .app-shell .notes-grid { grid-template-columns: 1fr; } }
