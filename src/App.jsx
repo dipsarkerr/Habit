@@ -4,6 +4,10 @@ import { readAccounts, readSession, writeAccounts, writeSession } from './accoun
 import { createDemoNotes } from './demoNotes'
 import { useNow } from './hooks'
 import { NavClock } from './NavClock'
+import { Icon } from './reminders/Icon'
+import { ReminderAlerts } from './reminders/ReminderAlerts'
+import { RemindersPage } from './reminders/RemindersPage'
+import { useReminders } from './reminders/useReminders'
 import { SettingsPage } from './SettingsPage'
 import { resolveTimeZone } from './timeZones'
 import { UserMenu } from './UserMenu'
@@ -63,6 +67,7 @@ function App() {
   const [account, setAccount] = useState(readSession)
   const [guest, setGuest] = useState(readGuest)
   const [page, setPage] = useState('notes')
+  const [section, setSection] = useState('All notes')
   const profile = account ?? guest
   const theme = profile.theme || 'sage'
 
@@ -80,6 +85,7 @@ function App() {
   function logout() {
     writeSession(null)
     setAccount(null)
+    setSection('All notes')
     // Until the landing page exists, logging out lands on the login screen.
     setPage('login')
   }
@@ -88,17 +94,17 @@ function App() {
     {page === 'login' || page === 'signup' ? <AuthPage key={page} initialMode={page} onBack={() => setPage('notes')} onLogin={(next) => { setAccount(next); setPage('notes') }} />
       : page === 'profile' ? <ProfilePage account={profile} signedIn={!!account} onSave={updateProfile} onBack={() => setPage('notes')} />
       : page === 'settings' ? <SettingsPage theme={theme} timeZone={profile.timeZone ?? ''} onSave={updateProfile} onBack={() => setPage('notes')} />
-      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} onNavigate={setPage} onLogout={logout} />}
+      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} activeFilter={section} setActiveFilter={setSection} onNavigate={setPage} onLogout={logout} />}
   </div>
 }
 
-function NotesWorkspace({ profile, signedIn, onNavigate, onLogout }) {
+function NotesWorkspace({ profile, signedIn, activeFilter, setActiveFilter, onNavigate, onLogout }) {
   const timeZone = resolveTimeZone(profile.timeZone)
   const noteKey = signedIn ? `${storageKey}-${profile.id}` : storageKey
   const [notes, setNotes] = useState(() => readNotes(noteKey))
+  const reminders = useReminders(signedIn ? `daynote-reminders-v1-${profile.id}` : 'daynote-reminders-v1', timeZone)
   const searchRef = useRef(null)
   const [query, setQuery] = useState('')
-  const [activeFilter, setActiveFilter] = useState('All notes')
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState({ title: '', body: '' })
@@ -175,15 +181,15 @@ function NotesWorkspace({ profile, signedIn, onNavigate, onLogout }) {
       <aside className="sidebar">
         <a className="brand" href="#home" aria-label="Daynote home"><span className="brand-mark">✳</span><span>daynote</span></a>
         <div className="workspace-label">YOUR WORKSPACE</div>
-        <nav className="nav-list" aria-label="Note filters">
-          {['All notes', 'Favorites'].map((item) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} onClick={() => setActiveFilter(item)}><span className="nav-icon">{item === 'All notes' ? '▤' : '♡'}</span>{item}<span className="nav-count">{item === 'All notes' ? notes.length : notes.filter((note) => note.favorite).length}</span></button>)}
+        <nav className="nav-list" aria-label="Workspace">
+          {[['All notes', '▤', notes.length], ['Favorites', '♡', notes.filter((note) => note.favorite).length], ['Reminders', <Icon name="bell" key="bell" />, reminders.data.reminders.filter((item) => !item.done && !item.parentId).length]].map(([item, icon, count]) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} aria-label={`${item}, ${count}`} onClick={() => setActiveFilter(item)}><span className="nav-icon">{icon}</span>{item}<span className="nav-count">{count}</span></button>)}
         </nav>
         <button className="sidebar-bottom profile-trigger" onClick={() => onNavigate('profile')}><Avatar account={profile} /><span className="profile-label"><strong>{profile.name}</strong><small>View profile</small></span><span className="more">···</span></button>
       </aside>
 
       <section className="main-panel" id="home">
         <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right"><NavClock timeZone={timeZone} /><UserMenu profile={profile} onNavigate={onNavigate} onLogout={onLogout} /></div></header>
-        <div className="content-wrap">
+        {activeFilter === 'Reminders' ? <RemindersPage store={reminders} searchRef={searchRef} dateLabel={<TodayLabel timeZone={timeZone} />} /> : <div className="content-wrap">
           <section className="welcome-row"><div><TodayLabel timeZone={timeZone} /><h1>Your thoughts, <em>in one place.</em></h1><p className="intro">A quiet corner for all the things you want to remember.</p></div><button className="primary-button" onClick={() => openEditor()}><span>＋</span> New note</button></section>
 
           <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>
@@ -193,9 +199,10 @@ function NotesWorkspace({ profile, signedIn, onNavigate, onLogout }) {
           {pinnedNotes.length > 0 && <div className="section-heading general-heading"><h2>{activeFilter === 'Favorites' ? 'Favorite notes' : 'All notes'}</h2></div>}
           {visibleNotes.length ? <div className="notes-grid">{visibleNotes.map(renderCard)}</div> : <div className="empty-state"><span>✳</span><h2>{query ? 'No notes found' : 'Nothing here just yet'}</h2><p>{query ? 'Try another search term.' : 'Start with a thought, a reminder, or anything on your mind.'}</p>{!query && <button className="primary-button" onClick={() => openEditor()}>＋ New note</button>}</div>}
           <div className="bottom-note"><span>✦</span> Your notes stay on this device. Take a breath, you have got this.</div>
-        </div>
+        </div>}
       </section>
 
+      <ReminderAlerts store={reminders} />
       {editing && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditing(null) }}><form className="editor" onSubmit={saveNote}><div className="editor-top"><span>{editing === 'new' ? 'A NEW THOUGHT' : 'EDITING NOTE'}</span><button type="button" className="close-button" aria-label="Close" onClick={() => setEditing(null)}>×</button></div><input autoFocus className="title-input" placeholder="Give your note a title..." value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={80} /><textarea placeholder="Let your thoughts wander..." value={draft.body} onChange={(event) => setDraft({ ...draft, body: event.target.value })} rows={9} maxLength={2000} /><div className="editor-footer"><span>{draft.body.length}/2000</span><div><button type="button" className="cancel-button" onClick={() => setEditing(null)}>Cancel</button><button className="primary-button" type="submit">Save note</button></div></div></form></div>}
     </main>
   )

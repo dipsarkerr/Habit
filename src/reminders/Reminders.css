@@ -1,0 +1,132 @@
+.nav-icon svg { display: block; margin: auto; }
+
+/* Toolbar */
+.rem-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--chrome-line); border-radius: 10px; background: var(--chrome-light); }
+.rem-tabs button { display: flex; align-items: center; gap: 9px; padding: 8px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--chrome-ink); font-weight: 600; cursor: pointer; }
+.rem-tabs b { color: var(--chrome-muted); font-size: 14px; font-weight: 600; }
+.rem-tabs button:hover, .rem-tabs button[aria-pressed='true'] { background: var(--chrome-selected); }
+.rem-lists, .rem-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rem-pill, .rem-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 13px; border: 1px solid var(--chrome-line); border-radius: 8px; background: var(--chrome-light); color: var(--chrome-ink); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.rem-pill svg { color: var(--list-text, currentColor); }
+.rem-pill b { color: var(--chrome-muted); font-size: 14px; }
+.rem-pill:hover, .rem-pill[aria-pressed='true'], .rem-pill.drop, .rem-chips button:hover, .rem-chips button[aria-pressed='true'] { background: var(--chrome-selected); }
+.rem-pill[aria-pressed='true'], .rem-chips button[aria-pressed='true'] { border-color: var(--accent); }
+.rem-pill select { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.rem-pill option { background: var(--chrome-light); }
+.rem-new-list { border-style: dashed; }
+
+/* Board */
+.rem-board header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 28px 0 14px; }
+.rem-board header h2, .rem-section-name { color: #514637; font-family: 'Playfair Display', Georgia, serif; font-weight: 600; text-shadow: 0 1px 3px #fff9; }
+.rem-board header h2 { min-width: 0; margin: 0 6px 0 0; font-size: 30px; line-height: 1.25; overflow-wrap: anywhere; }
+.rem-board header > span { margin-right: auto; color: #514637; font-size: 15px; font-weight: 600; text-shadow: 0 1px 3px #fff9; }
+.reminders-page .rem-quick { min-height: 178px; gap: 10px; border: 1px dashed var(--chrome-muted); background: var(--chrome-light); color: var(--chrome-ink); cursor: default; }
+.reminders-page .rem-quick:hover { transform: none; box-shadow: none; }
+.reminders-page .rem-quick:focus-within { border: 1px solid var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.rem-quick > .rem-check { border-style: dashed; cursor: default; }
+.rem-quick input { width: 100%; padding: 4px 0; border: 0; outline: 0; background: transparent; color: inherit; font: 600 21px/1.3 'Playfair Display', Georgia, serif; }
+.rem-quick input::placeholder { color: var(--chrome-muted); opacity: 1; }
+.rem-quick small { color: var(--chrome-muted); font-size: 15px; line-height: 1.4; }
+.rem-quick .rem-chips { gap: 6px; }
+.rem-quick .rem-chips button { min-height: 32px; padding: 0 10px; font-size: 14px; }
+.rem-chips .rem-add { border-color: transparent; background: var(--accent-hover); color: #fff; font-weight: 600; }
+.rem-chips .rem-add:hover { background: var(--accent-hover); }
+.rem-group + .rem-group { margin-top: 28px; }
+.rem-group-title { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.rem-section-name { width: 100%; max-width: 280px; padding: 3px 0; border: 0; border-bottom: 1px solid transparent; background: transparent; font-size: 22px; }
+.rem-section-name:hover, .rem-section-name:focus-visible { outline: 0; border-color: #514637; }
+.rem-group-title button { width: 34px; height: 34px; border: 1px solid var(--chrome-line); border-radius: 8px; background: var(--chrome-light); color: var(--chrome-ink); font-size: 17px; cursor: pointer; }
+.rem-group-title button:hover { background: var(--chrome-selected); }
+.rem-group.drop { border-radius: 9px; box-shadow: 0 0 0 8px #fff8; }
+
+/* Cards: the notes card, tinted with the colour of its list */
+.reminders-page .rem-item { position: relative; min-height: 178px; border-color: color-mix(in srgb, var(--list) 20%, #fffaf3); background: color-mix(in srgb, var(--list) 11%, #fffaf3); }
+.reminders-page .rem-item:has(.rem-menu) { z-index: 2; }
+.reminders-page .drop.rem-item { box-shadow: 0 0 0 2px var(--list-text); }
+.rem-item, .rem-pill[style] { --list-text: var(--list); }
+.reminders-page .rem-item h2 { margin: 13px 0 6px; font-size: 21px; }
+.rem-label { margin: 0 auto 0 11px; color: #666a62; font-size: 14px; font-weight: 600; }
+.rem-item b { color: var(--list-text); }
+.rem-item.done .note-title-button, .rem-subtask.done .note-title-button { opacity: .65; text-decoration: line-through; }
+.rem-item .note-body { flex-shrink: 0; -webkit-line-clamp: 3; }
+.rem-item img { max-width: 100%; max-height: 170px; margin-top: 10px; border-radius: 7px; object-fit: cover; }
+.rem-item a { margin-top: 8px; color: inherit; font-size: 15px; overflow-wrap: anywhere; }
+.rem-item .rem-parent { margin: 0; color: #666a62; font-size: 15px; }
+.rem-item ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.rem-subtask { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-radius: 6px; font-size: 16px; line-height: 1.4; }
+.rem-subtask.drop { background: #ffffff80; }
+.rem-subtask .note-title-button { min-width: 0; flex: 1; }
+.rem-subtask > span { flex-shrink: 0; color: #666a62; font-size: 14px; }
+.reminders-page .rem-item footer { flex-wrap: wrap; justify-content: flex-start; gap: 3px 12px; padding-top: 14px; color: #666a62; font-weight: 500; }
+.rem-list-name { margin-left: auto; }
+.rem-item .overdue { color: #a93f33; font-weight: 600; }
+.rem-repeat { display: inline-flex; align-items: center; gap: 4px; }
+.rem-check { position: relative; width: 24px; height: 24px; flex-shrink: 0; padding: 0; border: 2px solid var(--list-text, var(--chrome-muted)); border-radius: 50%; background: transparent; cursor: pointer; }
+.rem-subtask .rem-check { width: 20px; height: 20px; margin-top: 1px; }
+/* A larger touch target than the circle itself. */
+button.rem-check::before { content: ''; position: absolute; inset: -9px; }
+.rem-subtask button.rem-check::before { inset: -8px; }
+button.rem-check:hover { background: #ffffff90; }
+.rem-check[aria-checked='true']::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--list-text); animation: rem-tick .18s ease-out; }
+@keyframes rem-tick { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .rem-check[aria-checked='true']::after { animation: none; } }
+.rem-menu-wrap { position: relative; }
+.rem-more { height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #666a62; font-weight: 600; cursor: pointer; }
+.rem-more:hover { background: #ffffff80; }
+.rem-menu { z-index: 2; top: calc(100% + 4px); width: 190px; }
+.rem-menu .user-menu-item { padding: 8px 11px; }
+.rem-menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--chrome-line); }
+
+/* Editors */
+.rem-editor { max-height: calc(100vh - 40px); display: flex; flex-direction: column; color: var(--text); }
+.rem-editor-body { min-height: 0; padding: 0 6px; overflow-y: auto; }
+.rem-editor .title-input { margin: 18px 0 8px; color: var(--text); }
+.rem-editor textarea { min-height: 60px; font-size: 16px; }
+.rem-field { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+.rem-field > span, .rem-switch, .rem-subtasks > span { font-weight: 600; }
+.rem-field input:not([type='checkbox']), .rem-field select, .rem-subtasks input { min-width: 0; max-width: 62%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 16px; }
+.rem-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.rem-switch input { position: relative; width: 40px; height: 24px; margin: 0; appearance: none; border-radius: 12px; background: var(--muted); cursor: pointer; transition: background .15s; }
+.rem-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.rem-switch input:checked { background: var(--accent); }
+.rem-switch input:checked::after { transform: translateX(16px); }
+.rem-every { display: flex; justify-content: flex-end; gap: 8px; }
+.rem-every input { width: 72px; }
+.rem-subtasks { padding: 13px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.rem-subtasks div { display: flex; gap: 6px; margin-top: 8px; }
+.rem-subtasks input { max-width: none; flex: 1; }
+.rem-subtasks div button { width: 34px; border: 0; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+.rem-subtasks > .text-button { display: block; padding: 10px 0 0; }
+.rem-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+.rem-picture img { max-width: 110px; max-height: 80px; border-radius: 8px; }
+.rem-badge { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--list); color: #fff; }
+.rem-editor .rem-delete { padding: 0; color: #b34d42; }
+.rem-choices { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 4px; }
+.rem-choices button { cursor: pointer; }
+.rem-choices button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--list); }
+
+/* Alerts */
+.rem-toasts { position: fixed; right: 22px; bottom: 22px; z-index: 6; width: min(370px, calc(100vw - 32px)); display: grid; gap: 10px; }
+.rem-toast { position: relative; display: grid; gap: 3px; padding: 15px 44px 15px 17px; border: 1px solid var(--chrome-line); border-radius: 12px; background: var(--chrome-light); color: var(--chrome-ink); box-shadow: 0 14px 36px #51433140; }
+.rem-toast strong { font: 600 19px/1.3 'Playfair Display', Georgia, serif; overflow-wrap: anywhere; }
+.rem-toast .close-button { position: absolute; top: 10px; right: 12px; color: var(--chrome-muted); }
+.rem-toast div { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px -30px 0 0; }
+.rem-toast div button { padding: 6px 10px; border: 1px solid var(--chrome-line); border-radius: 8px; background: transparent; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rem-toast div button:hover { background: var(--chrome-selected); }
+
+.theme-root[data-theme='dark'] .rem-item, .theme-root[data-theme='dark'] .rem-pill[style] { --list-text: color-mix(in srgb, var(--list), #fff 45%); }
+.theme-root[data-theme='dark'] .reminders-page .rem-quick { background: var(--chrome-light); }
+.theme-root[data-theme='dark'] .rem-item { color: var(--text); }
+.theme-root[data-theme='dark'] .reminders-page .rem-item footer, .theme-root[data-theme='dark'] .rem-subtask > span, .theme-root[data-theme='dark'] .rem-item .rem-parent, .theme-root[data-theme='dark'] .rem-label, .theme-root[data-theme='dark'] .rem-more { color: var(--muted); }
+.theme-root[data-theme='dark'] button.rem-check:hover, .theme-root[data-theme='dark'] .rem-more:hover, .theme-root[data-theme='dark'] .rem-subtask.drop { background: #ffffff1c; }
+.theme-root[data-theme='dark'] .rem-item .overdue, .theme-root[data-theme='dark'] .rem-delete { color: #f09c90; }
+.theme-root[data-theme='dark'] .rem-editor { color-scheme: dark; }
+/* The floral background stays light in the dark theme, so its text stays dark. */
+.theme-root[data-theme='dark'] .main-panel .intro { color: #514637; }
+
+@media (max-width: 640px) {
+  .rem-tabs { width: 100%; }
+  .rem-tabs button { flex: 1 1 40%; justify-content: space-between; }
+  .rem-board header > span { width: calc(100% - 200px); }
+  .reminders-page .rem-item, .reminders-page .rem-quick { min-height: 0; }
+}
