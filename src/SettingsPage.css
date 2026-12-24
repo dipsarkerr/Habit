@@ -1,0 +1,14 @@
+.zone-current { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 14px; font-size: 15px; }
+.zone-current strong { width: 100%; font-size: 26px; font-variant-numeric: tabular-nums; }
+.zone-search { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 16px; }
+.zone-list { height: 264px; margin-top: 8px; padding: 5px; overflow-y: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); }
+.zone-list p { padding: 0 9px; font-size: 15px; }
+.zone-option { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.zone-option:hover { background: var(--soft); }
+.zone-option.active { background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.zone-option:focus-visible { outline-offset: -2px; }
+.zone-option strong, .zone-option small { display: block; }
+.zone-option strong { font-size: 16px; font-weight: 600; }
+.zone-option small { color: var(--muted); font-size: 13px; }
+.zone-offset { flex-shrink: 0; font-size: 14px; font-weight: 600; }
+.theme-root[data-theme='dark'] .zone-list, .theme-root[data-theme='dark'] .zone-search { color-scheme: dark; }

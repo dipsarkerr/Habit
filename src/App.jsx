@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage, Avatar, ProfilePage } from './AccountPages'
 import { readAccounts, readSession, writeAccounts, writeSession } from './accounts'
 import { createDemoNotes } from './demoNotes'
+import { useNow } from './hooks'
+import { NavClock } from './NavClock'
+import { SettingsPage } from './SettingsPage'
+import { resolveTimeZone } from './timeZones'
+import { UserMenu } from './UserMenu'
 import './App.css'
 
 const starterNotes = [
@@ -25,15 +30,19 @@ function readNotes(key) {
   }
 }
 
-function formatDate(timestamp) {
-  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(timestamp))
+function formatDate(timestamp, timeZone) {
+  return new Intl.DateTimeFormat('en', { timeZone, month: 'short', day: 'numeric' }).format(new Date(timestamp))
+}
+
+function TodayLabel({ timeZone }) {
+  return <div className="eyebrow">{new Intl.DateTimeFormat('en', { timeZone, weekday: 'long', month: 'long', day: 'numeric' }).format(useNow()).toUpperCase()}</div>
 }
 
 function PinIcon({ filled }) {
   return <svg width="19" height="19" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5-3 1-4 5 1 3-2 2-8-8 2-2 3 1 5-4z" /><path d="M9 15l-6 6" /></svg>
 }
 
-function NoteCard({ note, onOpen, onFavorite, onPin, onDelete }) {
+function NoteCard({ note, timeZone, onOpen, onFavorite, onPin, onDelete }) {
   return <article className={`note-card ${note.color}`} onClick={() => onOpen(note)}>
     <div className="note-card-top"><span className="note-dot">✳</span><div className="card-actions">
       <button className={note.pinned ? 'pinned-action' : ''} aria-label={note.pinned ? 'Unpin note' : 'Pin note'} aria-pressed={!!note.pinned} title={note.pinned ? 'Unpin note' : 'Pin note'} onClick={(event) => { event.stopPropagation(); onPin(note.id) }}><PinIcon filled={note.pinned} /></button>
@@ -41,7 +50,7 @@ function NoteCard({ note, onOpen, onFavorite, onPin, onDelete }) {
       <button aria-label="Delete note" title="Delete note" onClick={(event) => { event.stopPropagation(); onDelete(note.id) }}>···</button>
     </div></div>
     <h2><button className="note-title-button" onClick={(event) => { event.stopPropagation(); onOpen(note) }}>{note.title}</button></h2>
-    <p className="note-body">{note.body || 'No additional details.'}</p><footer><span>{formatDate(note.updatedAt)}</span><span className="edit-hint">Open note ↗</span></footer>
+    <p className="note-body">{note.body || 'No additional details.'}</p><footer><span>{formatDate(note.updatedAt, timeZone)}</span><span className="edit-hint">Open note ↗</span></footer>
   </article>
 }
 
@@ -71,17 +80,20 @@ function App() {
   function logout() {
     writeSession(null)
     setAccount(null)
-    setPage('notes')
+    // Until the landing page exists, logging out lands on the login screen.
+    setPage('login')
   }
 
   return <div className="theme-root" data-theme={theme}>
     {page === 'login' || page === 'signup' ? <AuthPage key={page} initialMode={page} onBack={() => setPage('notes')} onLogin={(next) => { setAccount(next); setPage('notes') }} />
-      : page === 'profile' ? <ProfilePage account={profile} signedIn={!!account} theme={theme} onTheme={(value) => updateProfile({ theme: value })} onSave={updateProfile} onBack={() => setPage('notes')} onLogout={logout} onAuth={setPage} />
-      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} onProfile={() => setPage('profile')} onAuth={setPage} />}
+      : page === 'profile' ? <ProfilePage account={profile} signedIn={!!account} onSave={updateProfile} onBack={() => setPage('notes')} />
+      : page === 'settings' ? <SettingsPage theme={theme} timeZone={profile.timeZone ?? ''} onSave={updateProfile} onBack={() => setPage('notes')} />
+      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} onNavigate={setPage} onLogout={logout} />}
   </div>
 }
 
-function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
+function NotesWorkspace({ profile, signedIn, onNavigate, onLogout }) {
+  const timeZone = resolveTimeZone(profile.timeZone)
   const noteKey = signedIn ? `${storageKey}-${profile.id}` : storageKey
   const [notes, setNotes] = useState(() => readNotes(noteKey))
   const searchRef = useRef(null)
@@ -90,7 +102,6 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
   const [editing, setEditing] = useState(null)
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState({ title: '', body: '' })
-  const [todayLabel] = useState(() => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase())
 
   useEffect(() => {
     localStorage.setItem(noteKey, JSON.stringify(notes))
@@ -156,7 +167,7 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
   }
 
   function renderCard(note) {
-    return <NoteCard key={note.id} note={note} onOpen={openEditor} onFavorite={toggleFavorite} onPin={togglePin} onDelete={deleteNote} />
+    return <NoteCard key={note.id} note={note} timeZone={timeZone} onOpen={openEditor} onFavorite={toggleFavorite} onPin={togglePin} onDelete={deleteNote} />
   }
 
   return (
@@ -167,13 +178,13 @@ function NotesWorkspace({ profile, signedIn, onProfile, onAuth }) {
         <nav className="nav-list" aria-label="Note filters">
           {['All notes', 'Favorites'].map((item) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} onClick={() => setActiveFilter(item)}><span className="nav-icon">{item === 'All notes' ? '▤' : '♡'}</span>{item}<span className="nav-count">{item === 'All notes' ? notes.length : notes.filter((note) => note.favorite).length}</span></button>)}
         </nav>
-        <button className="sidebar-bottom profile-trigger" onClick={onProfile}><Avatar account={profile} /><span className="profile-label"><strong>{profile.name}</strong><small>Profile &amp; settings</small></span><span className="more">···</span></button>
+        <button className="sidebar-bottom profile-trigger" onClick={() => onNavigate('profile')}><Avatar account={profile} /><span className="profile-label"><strong>{profile.name}</strong><small>View profile</small></span><span className="more">···</span></button>
       </aside>
 
       <section className="main-panel" id="home">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right">{!signedIn && <><button className="text-button" onClick={() => onAuth('login')}>Log in</button><button className="text-button" onClick={() => onAuth('signup')}>Sign up</button></>}<button className="avatar-button" onClick={onProfile} aria-label="Your profile"><Avatar account={profile} className="small-avatar" /></button></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right"><NavClock timeZone={timeZone} /><UserMenu profile={profile} onNavigate={onNavigate} onLogout={onLogout} /></div></header>
         <div className="content-wrap">
-          <section className="welcome-row"><div><div className="eyebrow">{todayLabel}</div><h1>Your thoughts, <em>in one place.</em></h1><p className="intro">A quiet corner for all the things you want to remember.</p></div><button className="primary-button" onClick={() => openEditor()}><span>＋</span> New note</button></section>
+          <section className="welcome-row"><div><TodayLabel timeZone={timeZone} /><h1>Your thoughts, <em>in one place.</em></h1><p className="intro">A quiet corner for all the things you want to remember.</p></div><button className="primary-button" onClick={() => openEditor()}><span>＋</span> New note</button></section>
 
           <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>
 

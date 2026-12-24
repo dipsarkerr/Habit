@@ -68,7 +68,7 @@ export function AuthPage({ initialMode, onBack, onLogin }) {
   </form><div className="account-switch">{mode === 'signup' ? 'Already have an account?' : 'New to Daynote?'} <button onClick={switchMode}>{mode === 'signup' ? 'Log in' : 'Sign up'}</button></div><small className="local-caption">Accounts and notes are stored in this browser.</small></section></main>
 }
 
-export function ProfilePage({ account, signedIn, theme, onTheme, onSave, onBack, onLogout, onAuth }) {
+export function ProfilePage({ account, signedIn, onSave, onBack }) {
   const [name, setName] = useState(account?.name ?? '')
   const [bio, setBio] = useState(account?.bio ?? '')
   const [photo, setPhoto] = useState(account?.photo ?? '')
@@ -89,11 +89,11 @@ export function ProfilePage({ account, signedIn, theme, onTheme, onSave, onBack,
     catch { setError('Could not save your profile. Try a smaller picture.') }
   }
 
-  return <main className="account-page"><button className="back-link" onClick={onBack}>← Back to notes</button><section className="account-card profile-card"><div className="eyebrow">SETTINGS</div><h1>Your profile</h1><p>Manage your details and choose a look for Daynote.</p><form className="account-form" onSubmit={submit}><div className="photo-row"><Avatar account={{ name, photo }} className="profile-avatar" /><label className="photo-upload">Change picture<input type="file" accept="image/*" onChange={choosePhoto} /></label>{photo && <button type="button" className="text-button" onClick={() => { setPhoto(''); setSaved(false) }}>Remove</button>}</div>
+  return <main className="account-page"><button className="back-link" onClick={onBack}>← Back to notes</button><section className="account-card profile-card"><h1>Your profile</h1><p>Your name, picture and a few words about you.</p><form className="account-form" onSubmit={submit}><div className="photo-row"><Avatar account={{ name, photo }} className="profile-avatar" /><label className="photo-upload">Change picture<input type="file" accept="image/*" onChange={choosePhoto} /></label>{photo && <button type="button" className="text-button" onClick={() => { setPhoto(''); setSaved(false) }}>Remove</button>}</div>
     <label>Display name<input value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} maxLength={60} required /></label>
     {signedIn && <label>Email<input value={account.email} readOnly /></label>}
     <label>About you<textarea value={bio} onChange={(event) => { setBio(event.target.value); setSaved(false) }} maxLength={160} rows={3} placeholder="A short introduction" /></label>
     {error && <div className="form-error" role="alert">{error}</div>}
     <button className="primary-button">Save profile</button>{saved && <span className="save-message" role="status">Profile saved.</span>}
-  </form><div className="theme-section"><h2>Appearance</h2><ThemePicker value={theme} onChange={onTheme} /></div>{signedIn ? <button className="text-button logout-button" onClick={onLogout}>Log out</button> : <div className="account-switch"><button onClick={() => onAuth('login')}>Log in</button> · <button onClick={() => onAuth('signup')}>Sign up</button></div>}</section></main>
+  </form></section></main>
 }
