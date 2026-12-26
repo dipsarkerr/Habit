@@ -1,0 +1,76 @@
+.clock-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+/* The same floral paper as the login box. */
+.clock-card, .clock-alert { border: 1px solid #d5c8b5; border-radius: 16px; background: linear-gradient(#fffaf0ce, #fffaf0ce), var(--card) url('/floral-tile.png') center / 900px auto; color: #493e30; box-shadow: 0 12px 40px #51433118; }
+.clock-card { --line: var(--chrome-line); --muted: var(--chrome-muted); --surface: var(--chrome-light); --soft: var(--chrome-selected); container-type: inline-size; padding: 28px; }
+.clock-card h2 { margin: 0 0 14px; font: 600 23px/1.3 'Playfair Display', Georgia, serif; }
+.clock-rows + h2 { margin-top: 28px; }
+.clock-empty + h2 { margin-top: 28px; }
+.clock-empty { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.clock-figure, .clock-colon { display: inline-block; width: .68em; text-align: center; }
+.clock-colon { width: .34em; }
+
+/* Flip clock */
+.flip-time { display: flex; gap: .2em; font-size: 28px; font-weight: 600; line-height: 1; }
+.flip-time.large { justify-content: center; padding: .95em 0 34px; gap: .12em; font-size: clamp(24px, 12cqi, 88px); }
+.flip-time.large .flip-unit { display: grid; grid-template-columns: 1.76em .8em; }
+.clock-rows .flip-time span { display: block; font-size: inherit; }
+.clock-rows .flip-time .clock-figure { display: inline-block; }
+.flip-unit small { display: block; margin-top: 12px; color: var(--muted); font-size: 15px; font-weight: 500; text-align: center; }
+.flip-page { position: relative; display: block; width: 1.76em; height: 1.5em; border-radius: .16em; box-shadow: 0 0 0 1px var(--line), 0 .06em .16em #51433130; perspective: 5em; }
+.flip-half { position: absolute; right: 0; left: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
+.flip-half > span, .clock-rows .flip-half > span { height: 200%; display: flex; align-items: center; justify-content: center; }
+.flip-half.top { top: 0; border-radius: .16em .16em 0 0; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); transform-origin: bottom; }
+.flip-half.bottom { bottom: 0; border-radius: 0 0 .16em .16em; background: color-mix(in srgb, var(--surface), var(--line) 22%); transform-origin: top; }
+.flip-half.bottom > span { transform: translateY(-50%); }
+.flip-half.falling { animation: flip-fall .24s ease-in forwards; }
+.flip-half.landing { animation: flip-land .3s .24s cubic-bezier(.2, .9, .4, 1.15) both; }
+@keyframes flip-fall { to { transform: rotateX(-90deg); filter: brightness(.86); } }
+@keyframes flip-land { from { transform: rotateX(90deg); filter: brightness(.86); } }
+@media (prefers-reduced-motion: reduce) { .flip-half.falling { display: none; } .flip-half.landing { animation: none; } }
+
+.clock-actions { display: flex; gap: 10px; }
+.clock-actions .clock-button { flex: 1; min-height: 48px; }
+
+.clock-button { min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer; }
+.clock-button:hover:not(:disabled) { border-color: var(--accent); }
+.clock-button:disabled { opacity: .5; cursor: default; }
+.clock-button.main { border-color: transparent; background: var(--accent-hover); color: #fff; }
+.clock-button.stop { border-color: transparent; background: #a93f33; color: #fff; }
+
+.clock-rows { margin: 0; padding: 0; list-style: none; }
+.clock-rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 17px; }
+.clock-rows li > div { min-width: 130px; flex: 1; }
+.clock-rows b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.clock-rows div b { display: block; font-size: 26px; line-height: 1.2; }
+.clock-rows div span { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.clock-rows small { color: var(--muted); font-size: 14px; }
+.clock-laps { max-height: 420px; overflow-y: auto; }
+.clock-laps li { justify-content: space-between; padding-right: 8px; }
+.clock-laps small { margin-left: 10px; color: inherit; font-weight: 600; }
+.clock-laps .fastest { color: #33714a; }
+.clock-laps .slowest { color: #a93f33; }
+.clock-rows .flip-time { margin: 2px 0 12px; }
+
+.clock-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.clock-units label { text-align: center; }
+.clock-units input { width: 100%; padding: 14px 4px; font-size: 42px; font-weight: 600; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.clock-units span { display: block; margin-top: 6px; color: var(--muted); font-size: 15px; }
+.clock-units input, .clock-field input, .clock-field select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; }
+.clock-field { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+.clock-field input, .clock-field select { min-width: 0; max-width: 60%; padding: 8px 10px; font-size: 16px; }
+.clock-card .clock-field + .clock-actions { margin-top: 10px; }
+
+.clock-alerts { position: fixed; top: 90px; right: 22px; z-index: 7; width: min(430px, calc(100vw - 32px)); max-height: calc(100vh - 110px); display: grid; gap: 10px; overflow-y: auto; }
+.clock-alert { display: flex; align-items: center; gap: 8px; padding: 16px; }
+.clock-alert div { min-width: 0; flex: 1; }
+.clock-alert strong { display: block; font: 600 20px/1.3 'Playfair Display', Georgia, serif; overflow-wrap: anywhere; }
+.clock-alert span { color: inherit; font-size: 15px; }
+
+.theme-root[data-theme='dark'] .clock-page { color-scheme: dark; }
+.theme-root[data-theme='dark'] .clock-card, .theme-root[data-theme='dark'] .clock-alert { border-color: #51564d; background-image: linear-gradient(#20252bf0, #20252bf0), url('/floral-tile.png'); color: var(--text); }
+.theme-root[data-theme='dark'] .clock-laps .fastest { color: #92cfa5; }
+.theme-root[data-theme='dark'] .clock-laps .slowest { color: #f09c90; }
+.theme-root[data-theme='dark'] .clock-button.main { background: #526b58; }
+
+@media (max-width: 1000px) { .clock-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .clock-card { padding: 18px; } .clock-rows:not(.clock-laps) li > div:not(.worker-lane) { min-width: 100%; } .clock-rows li .clock-button { flex: 1; } .clock-alerts { right: 16px; } }

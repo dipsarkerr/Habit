@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage, Avatar, ProfilePage } from './AccountPages'
 import { readAccounts, readSession, writeAccounts, writeSession } from './accounts'
+import { ClockAlerts } from './clock/ClockAlerts'
+import { ClockPage } from './clock/ClockPage'
+import { useClock } from './clock/useClock'
 import { createDemoNotes } from './demoNotes'
 import { useNow } from './hooks'
 import { NavClock } from './NavClock'
@@ -68,6 +71,7 @@ function App() {
   const [guest, setGuest] = useState(readGuest)
   const [page, setPage] = useState('notes')
   const [section, setSection] = useState('All notes')
+  const clock = useClock()
   const profile = account ?? guest
   const theme = profile.theme || 'sage'
 
@@ -94,11 +98,12 @@ function App() {
     {page === 'login' || page === 'signup' ? <AuthPage key={page} initialMode={page} onBack={() => setPage('notes')} onLogin={(next) => { setAccount(next); setPage('notes') }} />
       : page === 'profile' ? <ProfilePage account={profile} signedIn={!!account} onSave={updateProfile} onBack={() => setPage('notes')} />
       : page === 'settings' ? <SettingsPage theme={theme} timeZone={profile.timeZone ?? ''} onSave={updateProfile} onBack={() => setPage('notes')} />
-      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} activeFilter={section} setActiveFilter={setSection} onNavigate={setPage} onLogout={logout} />}
+      : <NotesWorkspace key={account?.id ?? 'guest'} profile={profile} signedIn={!!account} clock={clock} activeFilter={section} setActiveFilter={setSection} onNavigate={setPage} onLogout={logout} />}
+    <ClockAlerts clock={clock} />
   </div>
 }
 
-function NotesWorkspace({ profile, signedIn, activeFilter, setActiveFilter, onNavigate, onLogout }) {
+function NotesWorkspace({ profile, signedIn, clock, activeFilter, setActiveFilter, onNavigate, onLogout }) {
   const timeZone = resolveTimeZone(profile.timeZone)
   const noteKey = signedIn ? `${storageKey}-${profile.id}` : storageKey
   const [notes, setNotes] = useState(() => readNotes(noteKey))
@@ -182,14 +187,14 @@ function NotesWorkspace({ profile, signedIn, activeFilter, setActiveFilter, onNa
         <a className="brand" href="#home" aria-label="Daynote home"><span className="brand-mark">✳</span><span>daynote</span></a>
         <div className="workspace-label">YOUR WORKSPACE</div>
         <nav className="nav-list" aria-label="Workspace">
-          {[['All notes', '▤', notes.length], ['Favorites', '♡', notes.filter((note) => note.favorite).length], ['Reminders', <Icon name="bell" key="bell" />, reminders.data.reminders.filter((item) => !item.done && !item.parentId).length]].map(([item, icon, count]) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} aria-label={`${item}, ${count}`} onClick={() => setActiveFilter(item)}><span className="nav-icon">{icon}</span>{item}<span className="nav-count">{count}</span></button>)}
+          {[['All notes', '▤', notes.length], ['Favorites', '♡', notes.filter((note) => note.favorite).length], ['Reminders', <Icon name="bell" key="bell" />, reminders.data.reminders.filter((item) => !item.done && !item.parentId).length], ['Clock', <Icon name="scheduled" key="clock" />, clock.activeCount]].map(([item, icon, count]) => <button className={`nav-item ${activeFilter === item ? 'selected' : ''}`} key={item} aria-label={`${item}, ${count}`} onClick={() => setActiveFilter(item)}><span className="nav-icon">{icon}</span>{item}<span className="nav-count">{count}</span></button>)}
         </nav>
         <button className="sidebar-bottom profile-trigger" onClick={() => onNavigate('profile')}><Avatar account={profile} /><span className="profile-label"><strong>{profile.name}</strong><small>View profile</small></span><span className="more">···</span></button>
       </aside>
 
       <section className="main-panel" id="home">
         <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <strong>{activeFilter}</strong></div><div className="topbar-right"><NavClock timeZone={timeZone} /><UserMenu profile={profile} onNavigate={onNavigate} onLogout={onLogout} /></div></header>
-        {activeFilter === 'Reminders' ? <RemindersPage store={reminders} searchRef={searchRef} dateLabel={<TodayLabel timeZone={timeZone} />} /> : <div className="content-wrap">
+        {activeFilter === 'Reminders' ? <RemindersPage store={reminders} searchRef={searchRef} dateLabel={<TodayLabel timeZone={timeZone} />} /> : activeFilter === 'Clock' ? <ClockPage clock={clock} timeZone={timeZone} dateLabel={<TodayLabel timeZone={timeZone} />} /> : <div className="content-wrap">
           <section className="welcome-row"><div><TodayLabel timeZone={timeZone} /><h1>Your thoughts, <em>in one place.</em></h1><p className="intro">A quiet corner for all the things you want to remember.</p></div><button className="primary-button" onClick={() => openEditor()}><span>＋</span> New note</button></section>
 
           <section className="toolbar"><div className="note-count"><strong>{visibleNotes.length}</strong> {visibleNotes.length === 1 ? 'note' : 'notes'} <span>·</span> Recently updated</div><label className="search-box"><span>⌕</span><input ref={searchRef} aria-label="Search notes" placeholder="Search your notes..." value={query} onChange={(event) => setQuery(event.target.value)} /><kbd>Ctrl/⌘ K</kbd></label></section>

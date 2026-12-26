@@ -1,0 +1,48 @@
+/* The bar leaves room on the right, where the worker stands at the start. */
+.worker-lane { --skin: #e3a47f; --trousers: #4a4f5c; --shoes: #2f2a26; --helmet: #e3a93c; position: relative; width: calc(100% - 90px); height: 106px; margin: 0 62px 0 28px; container-type: inline-size; }
+.clock-rows .clock-timer > .worker-lane { min-width: calc(100% - 90px); flex: none; }
+.worker-track { position: absolute; top: 40px; right: 0; left: 0; height: 10px; overflow: hidden; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.worker-fill { width: 100%; height: 100%; border-radius: 5px; background: var(--accent); animation: worker-drain var(--duration) linear var(--delay) both; }
+.worker-rail { position: absolute; top: 0; left: 0; width: 0; animation: worker-push var(--duration) linear var(--delay) both; }
+.worker-lane:not(.push) :is(.worker-fill, .worker-rail) { animation-play-state: paused; }
+.worker-lane.cheer .worker-fill { animation: none; transform: translateX(-100%); }
+.worker-lane.cheer .worker-rail { animation: none; }
+@keyframes worker-drain { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes worker-push { from { transform: translateX(100cqi); } to { transform: none; } }
+
+.worker-knob { position: absolute; top: 34px; left: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-hover); box-shadow: 0 2px 5px #51433150; }
+.clock-rows .worker-bubble { position: absolute; top: 0; left: 0; padding: 4px 9px; border-radius: 7px; background: var(--accent-hover); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translateX(-50%); }
+.worker-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; border: 5px solid transparent; border-top-color: var(--accent-hover); border-bottom: 0; transform: translateX(-50%); }
+.worker-figure { position: absolute; top: 19px; left: 7px; overflow: visible; }
+
+.worker-figure :is(.sleeve, .shirt, .trousers, .brim) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.worker-figure .shadow { fill: #51433128; }
+.worker-figure .shirt { stroke: var(--accent); stroke-width: 15; }
+.worker-figure .sleeve { stroke: var(--accent-hover); stroke-width: 6.5; }
+.worker-figure .trousers { stroke: var(--trousers); stroke-width: 7.5; }
+.worker-figure .far { filter: brightness(.8); }
+.worker-figure .shoe { fill: var(--shoes); }
+.worker-figure .skin { fill: var(--skin); }
+.worker-figure .helmet { fill: var(--helmet); }
+.worker-figure .brim { stroke: var(--helmet); stroke-width: 3; }
+.worker-figure .sweat { fill: #6fb1cc; opacity: 0; }
+
+.worker-figure .leg { transform-origin: 43px 46px; }
+.worker-figure .shin { transform-origin: 43px 62px; }
+.push .worker-figure .leg { animation: worker-leg 1.2s ease-in-out infinite; }
+.push .worker-figure .shin { animation: worker-shin 1.2s ease-in-out infinite; }
+.push .worker-figure .leg.far, .push .worker-figure .leg.far .shin { animation-delay: -.6s; }
+.push .worker-figure .body { animation: worker-strain .6s ease-in-out infinite alternate; }
+.push .worker-figure .sweat { animation: worker-sweat 1.8s ease-out infinite; }
+.push .worker-figure .sweat + .sweat { animation-delay: -.8s; }
+.rest .worker-figure .body { animation: worker-breathe 1.6s ease-in-out infinite alternate; }
+.cheer .worker-figure .hop { animation: worker-hop .38s ease-out infinite alternate; }
+@keyframes worker-leg { 0%, 100% { transform: rotate(34deg); } 50% { transform: rotate(-34deg); } }
+@keyframes worker-shin { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(-8deg); } 75% { transform: rotate(-62deg); } }
+@keyframes worker-strain { to { transform: translateY(1.5px); } }
+@keyframes worker-sweat { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(11px, -9px); } }
+@keyframes worker-breathe { to { transform: translateY(1px); } }
+@keyframes worker-hop { to { transform: translateY(-8px); } }
+
+.theme-root[data-theme='dark'] .worker-lane { --trousers: #8794a6; --shoes: #c9bda9; }
+@media (prefers-reduced-motion: reduce) { .worker-figure * { animation: none !important; } }

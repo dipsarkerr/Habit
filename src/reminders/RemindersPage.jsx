@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { blankReminder, countView, dueLabel, groupView, isOverdue, listColors, moveReminder, nextWeekend, parseQuickTitle, placeReminder, repeatLabel, shiftKey, smartViews, sortOptions } from './logic'
 import { Menu } from './Menu'
 
-function NotificationPrompt() {
+export function NotificationPrompt() {
   const [permission, setPermission] = useState(() => 'Notification' in window ? Notification.permission : 'unsupported')
   if (permission !== 'default') return null
   return <button type="button" className="rem-pill" title="Get alerts while Daynote is open in any tab" onClick={async () => setPermission(await Notification.requestPermission())}><Icon name="bell" size={17} />Turn on notifications</button>
